@@ -12,9 +12,11 @@ D:\Musor_2\Java\Labka1\car-parts-store\core-service\src\main\java\com\java\lingv
 D:\Musor_2\Java\Labka1\car-parts-store\core-service\src\main\java\com\java\lingvo\configuration\CurrentUserArgumentResolver.java
 D:\Musor_2\Java\Labka1\car-parts-store\core-service\src\main\java\com\java\lingvo\configuration\SecurityConfig.java
 D:\Musor_2\Java\Labka1\car-parts-store\core-service\src\main\java\com\java\lingvo\configuration\WebConfig.java
+D:\Musor_2\Java\Labka1\car-parts-store\core-service\src\main\java\com\java\lingvo\config\RabbitMQConfig.java
 D:\Musor_2\Java\Labka1\car-parts-store\core-service\src\main\java\com\java\lingvo\controller\AsyncDemoController.java
 D:\Musor_2\Java\Labka1\car-parts-store\core-service\src\main\java\com\java\lingvo\controller\CardController.java
 D:\Musor_2\Java\Labka1\car-parts-store\core-service\src\main\java\com\java\lingvo\controller\DeckController.java
+D:\Musor_2\Java\Labka1\car-parts-store\core-service\src\main\java\com\java\lingvo\controller\TestController.java
 D:\Musor_2\Java\Labka1\car-parts-store\core-service\src\main\java\com\java\lingvo\controller\TokenController.java
 D:\Musor_2\Java\Labka1\car-parts-store\core-service\src\main\java\com\java\lingvo\exception\ApplicationErrorResponse.java
 D:\Musor_2\Java\Labka1\car-parts-store\core-service\src\main\java\com\java\lingvo\exception\CardNotFoundException.java
@@ -29,3 +31,5 @@ D:\Musor_2\Java\Labka1\car-parts-store\core-service\src\main\java\com\java\lingv
 D:\Musor_2\Java\Labka1\car-parts-store\core-service\src\main\java\com\java\lingvo\service\CardAsyncService.java
 D:\Musor_2\Java\Labka1\car-parts-store\core-service\src\main\java\com\java\lingvo\service\CardService.java
 D:\Musor_2\Java\Labka1\car-parts-store\core-service\src\main\java\com\java\lingvo\service\DeckService.java
+D:\Musor_2\Java\Labka1\car-parts-store\core-service\src\main\java\com\java\lingvo\service\DictionaryBusinessService.java
+D:\Musor_2\Java\Labka1\car-parts-store\core-service\src\main\java\com\java\lingvo\service\WordEventPublisher.java

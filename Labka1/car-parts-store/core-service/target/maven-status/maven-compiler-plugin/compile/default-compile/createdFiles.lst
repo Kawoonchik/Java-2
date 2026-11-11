@@ -1,4 +1,5 @@
 com\java\lingvo\exception\GlobalExceptionHandler.class
+com\java\lingvo\service\DictionaryBusinessService.class
 com\java\lingvo\aop\RetryOperationAspect.class
 com\java\lingvo\configuration\WebConfig.class
 com\java\lingvo\repository\CardRepository.class
@@ -10,6 +11,7 @@ com\java\lingvo\exception\ApplicationErrorResponse.class
 com\java\lingvo\service\DeckService.class
 com\java\lingvo\service\CardService.class
 com\java\lingvo\aop\FeatureToggle.class
+com\java\lingvo\config\RabbitMQConfig.class
 com\java\lingvo\configuration\SecurityConfig.class
 com\java\lingvo\service\CardAsyncService.class
 com\java\lingvo\annotation\InjectCurrentUser.class
@@ -23,7 +25,9 @@ com\java\lingvo\aop\AopDemoController.class
 com\java\lingvo\controller\DeckController.class
 com\java\lingvo\controller\CardController.class
 com\java\lingvo\aop\AopDemoService.class
+com\java\lingvo\service\WordEventPublisher.class
 com\java\lingvo\aop\RetryOperation.class
+com\java\lingvo\controller\TestController.class
 com\java\lingvo\controller\TokenController.class
 com\java\lingvo\security\CurrentUserAuthenticationToken.class
 com\java\lingvo\aop\SanitizeText.class
