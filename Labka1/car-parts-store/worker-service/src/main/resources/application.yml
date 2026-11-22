@@ -19,7 +19,7 @@ spring:
     oauth2:
       resourceserver:
         jwt:
-          issuer-uri: http://localhost:8080/realms/course-realm
+          issuer-uri: ${KEYCLOAK_URL:http://localhost:8080}/realms/course-realm
 
       client:
         registration:
@@ -31,7 +31,7 @@ spring:
             scope: openid, profile
         provider:
           keycloak:
-            issuer-uri: http://localhost:8080/realms/course-realm
+            issuer-uri: ${KEYCLOAK_URL:http://localhost:8080}/realms/course-realm
 
   docker:
     compose:
@@ -57,4 +57,7 @@ spring:
     enabled: true
     change-log: classpath:db/changelog/changelog-master.xml
 
-
+grpc:
+  server:
+    port: ${WORKER_GRPC_PORT:9091}
+    enabled: ${GRPC_ENABLED:false}

@@ -17,3 +17,17 @@ D:\Musor_2\Java\Labka1\car-parts-store\common\src\main\java\com\java\lingvo\doma
 D:\Musor_2\Java\Labka1\car-parts-store\common\src\main\java\com\java\lingvo\domain\model\DeckCard.java
 D:\Musor_2\Java\Labka1\car-parts-store\common\src\main\java\com\java\lingvo\validation\ValidFlashcard.java
 D:\Musor_2\Java\Labka1\car-parts-store\common\src\main\java\com\java\lingvo\validation\ValidFlashcardValidator.java
+D:\Musor_2\Java\Labka1\car-parts-store\common\target\generated-sources\protobuf\grpc-java\com\java\lingvo\common\grpc\WorkerGrpcServiceGrpc.java
+D:\Musor_2\Java\Labka1\car-parts-store\common\target\generated-sources\protobuf\java\com\java\lingvo\common\grpc\ReminderLimitRequest.java
+D:\Musor_2\Java\Labka1\car-parts-store\common\target\generated-sources\protobuf\java\com\java\lingvo\common\grpc\ReminderLimitRequestOrBuilder.java
+D:\Musor_2\Java\Labka1\car-parts-store\common\target\generated-sources\protobuf\java\com\java\lingvo\common\grpc\ReminderLimitResponse.java
+D:\Musor_2\Java\Labka1\car-parts-store\common\target\generated-sources\protobuf\java\com\java\lingvo\common\grpc\ReminderLimitResponseOrBuilder.java
+D:\Musor_2\Java\Labka1\car-parts-store\common\target\generated-sources\protobuf\java\com\java\lingvo\common\grpc\UserStatusRequest.java
+D:\Musor_2\Java\Labka1\car-parts-store\common\target\generated-sources\protobuf\java\com\java\lingvo\common\grpc\UserStatusRequestOrBuilder.java
+D:\Musor_2\Java\Labka1\car-parts-store\common\target\generated-sources\protobuf\java\com\java\lingvo\common\grpc\UserStatusResponse.java
+D:\Musor_2\Java\Labka1\car-parts-store\common\target\generated-sources\protobuf\java\com\java\lingvo\common\grpc\UserStatusResponseOrBuilder.java
+D:\Musor_2\Java\Labka1\car-parts-store\common\target\generated-sources\protobuf\java\com\java\lingvo\common\grpc\WordStatsRequest.java
+D:\Musor_2\Java\Labka1\car-parts-store\common\target\generated-sources\protobuf\java\com\java\lingvo\common\grpc\WordStatsRequestOrBuilder.java
+D:\Musor_2\Java\Labka1\car-parts-store\common\target\generated-sources\protobuf\java\com\java\lingvo\common\grpc\WordStatsResponse.java
+D:\Musor_2\Java\Labka1\car-parts-store\common\target\generated-sources\protobuf\java\com\java\lingvo\common\grpc\WordStatsResponseOrBuilder.java
+D:\Musor_2\Java\Labka1\car-parts-store\common\target\generated-sources\protobuf\java\com\java\lingvo\common\grpc\WorkerServiceProto.java

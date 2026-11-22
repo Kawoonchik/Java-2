@@ -1,3 +1,6 @@
+com\java\lingvo\grpc\WorkerGrpcServiceImpl.class
+com\java\lingvo\config\SecurityConfig.class
+com\java\lingvo\controller\WorkerDataController.class
 com\java\lingvo\listener\WordEventListener.class
 com\java\lingvo\quartz\ReminderJob.class
 com\java\lingvo\quartz\CleanupJob.class

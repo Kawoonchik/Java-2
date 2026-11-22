@@ -1,3 +1,14 @@
+lingvo:
+  worker:
+    client:
+      type: ${WORKER_CLIENT_TYPE:http}
+    http:
+      url: ${WORKER_HTTP_URL:http://localhost:8082}
+    grpc:
+      host: ${WORKER_GRPC_HOST:localhost}
+      port: ${WORKER_GRPC_PORT:9091}
+      deadline-ms: 2000
+
 server:
   port: 8081
 
@@ -14,12 +25,17 @@ spring:
     port: 5672
     username: guest
     password: guest
+    listener:
+      type: simple
+      simple:
+        auto-startup: false
 
   security:
+    enabled: ${SECURITY_ENABLED:false}
     oauth2:
       resourceserver:
         jwt:
-          issuer-uri: http://localhost:8080/realms/course-realm
+          jwk-set-uri: http://localhost:8080/realms/course-realm/protocol/openid-connect/certs
 
       client:
         registration:
@@ -31,7 +47,10 @@ spring:
             scope: openid, profile
         provider:
           keycloak:
-            issuer-uri: http://localhost:8080/realms/course-realm
+            authorization-uri: http://localhost:8080/realms/course-realm/protocol/openid-connect/auth
+            token-uri: http://localhost:8080/realms/course-realm/protocol/openid-connect/token
+            user-info-uri: http://localhost:8080/realms/course-realm/protocol/openid-connect/userinfo
+            jwk-set-uri: http://localhost:8080/realms/course-realm/protocol/openid-connect/certs
 
   docker:
     compose:
@@ -54,7 +73,16 @@ spring:
         format_sql: true
 
   liquibase:
-    enabled: true
+    enabled: ${LIQUIBASE_ENABLED:false}
     change-log: classpath:db/changelog/changelog-master.xml
 
+  cloud:
+    compatibility-verifier:
+      enabled: false
+    openfeign:
+      client:
+        config:
+          worker-client:
+            connectTimeout: 2000
+            readTimeout: 3000
 

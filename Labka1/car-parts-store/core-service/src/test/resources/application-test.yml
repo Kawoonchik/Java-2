@@ -32,3 +32,14 @@ spring:
             token-uri: http://dummy/token
             jwk-set-uri: http://dummy/certs
             user-info-uri: http://dummy/userinfo
+
+lingvo:
+  worker:
+    client:
+      type: http
+    http:
+      url: http://localhost:8082
+    grpc:
+      host: localhost
+      port: 9091
+      deadline-ms: 2000

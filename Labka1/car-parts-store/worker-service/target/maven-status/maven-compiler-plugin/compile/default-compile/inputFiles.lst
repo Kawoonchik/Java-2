@@ -1,4 +1,7 @@
 D:\Musor_2\Java\Labka1\car-parts-store\worker-service\src\main\java\com\java\lingvo\config\RabbitMQWorkerConfig.java
+D:\Musor_2\Java\Labka1\car-parts-store\worker-service\src\main\java\com\java\lingvo\config\SecurityConfig.java
+D:\Musor_2\Java\Labka1\car-parts-store\worker-service\src\main\java\com\java\lingvo\controller\WorkerDataController.java
+D:\Musor_2\Java\Labka1\car-parts-store\worker-service\src\main\java\com\java\lingvo\grpc\WorkerGrpcServiceImpl.java
 D:\Musor_2\Java\Labka1\car-parts-store\worker-service\src\main\java\com\java\lingvo\quartz\CleanupJob.java
 D:\Musor_2\Java\Labka1\car-parts-store\worker-service\src\main\java\com\java\lingvo\quartz\QuartzBusinessService.java
 D:\Musor_2\Java\Labka1\car-parts-store\worker-service\src\main\java\com\java\lingvo\quartz\QuartzConfig.java

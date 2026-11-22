@@ -1,0 +1,39 @@
+syntax = "proto3";
+
+option java_multiple_files = true;
+option java_package = "com.java.lingvo.common.grpc";
+option java_outer_classname = "WorkerServiceProto";
+
+// 1.
+message UserStatusRequest {
+  int64 user_id = 1;
+}
+message UserStatusResponse {
+  bool is_premium = 1;
+  string status_name = 2;
+}
+
+// 2.
+message WordStatsRequest {
+  string term = 1;
+}
+message WordStatsResponse {
+  int32 learned_count = 1;
+  double success_rate = 2;
+}
+
+// 3.
+message ReminderLimitRequest {
+  int64 user_id = 1;
+}
+message ReminderLimitResponse {
+  bool can_add_more = 1;
+  int32 current_count = 2;
+}
+
+//
+service WorkerGrpcService {
+  rpc GetUserStatus (UserStatusRequest) returns (UserStatusResponse);
+  rpc GetWordStats (WordStatsRequest) returns (WordStatsResponse);
+  rpc CheckReminderLimit (ReminderLimitRequest) returns (ReminderLimitResponse);
+}

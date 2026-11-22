@@ -28,3 +28,34 @@ services:
     ports:
       - "5672:5672"
       - "15672:15672"
+
+  core-service:
+    build:
+      context: ./core-service
+    ports:
+      - "8081:8081"
+    depends_on:
+      - mariadb
+      - rabbitmq
+      - worker-service
+    environment:
+      - RABBITMQ_HOST=rabbitmq
+      - SPRING_DATASOURCE_URL=jdbc:mariadb://mariadb:3306/car_parts_store
+      - KEYCLOAK_URL=http://keycloak:8080
+      - WORKER_CLIENT_TYPE=http
+      - WORKER_HTTP_URL=http://worker-service:8082
+      - WORKER_GRPC_HOST=worker-service
+      - WORKER_GRPC_PORT=9091
+
+  worker-service:
+    build:
+      context: ./worker-service
+    depends_on:
+      - mariadb
+      - rabbitmq
+    environment:
+      - RABBITMQ_HOST=rabbitmq
+      - SPRING_DATASOURCE_URL=jdbc:mariadb://mariadb:3306/car_parts_store
+      - KEYCLOAK_URL=http://keycloak:8080
+      - WORKER_GRPC_PORT=9091
+      - GRPC_ENABLED=true
