@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="uk"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>GrpcWorkerDataAdapter.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">core-service</a> &gt; <a href="index.source.html" class="el_package">com.java.lingvo.integration.grpc</a> &gt; <span class="el_source">GrpcWorkerDataAdapter.java</span></div><h1>GrpcWorkerDataAdapter.java</h1><pre class="source lang-java linenums">package com.java.lingvo.integration.grpc;
+
+import com.java.lingvo.common.grpc.*;
+import com.java.lingvo.integration.dto.ReminderLimitInfo;
+import com.java.lingvo.integration.dto.UserStatusInfo;
+import com.java.lingvo.integration.dto.WordStatsInfo;
+import com.java.lingvo.integration.exception.WorkerDataNotFoundException;
+import com.java.lingvo.integration.exception.WorkerServiceUnavailableException;
+import com.java.lingvo.integration.port.WorkerDataPort;
+import io.grpc.ManagedChannel;
+import io.grpc.ManagedChannelBuilder;
+import io.grpc.Status;
+import io.grpc.StatusRuntimeException;
+import jakarta.annotation.PreDestroy;
+
+import java.util.concurrent.TimeUnit;
+import java.util.function.Supplier;
+
+public class GrpcWorkerDataAdapter implements WorkerDataPort {
+
+    private final ManagedChannel channel;
+    private final WorkerGrpcServiceGrpc.WorkerGrpcServiceBlockingStub blockingStub;
+    private final long deadlineMs;
+
+<span class="nc" id="L25">    public GrpcWorkerDataAdapter(String host, int port, long deadlineMs) {</span>
+<span class="nc" id="L26">        this.channel = ManagedChannelBuilder.forAddress(host, port)</span>
+<span class="nc" id="L27">                .usePlaintext()</span>
+<span class="nc" id="L28">                .build();</span>
+<span class="nc" id="L29">        this.blockingStub = WorkerGrpcServiceGrpc.newBlockingStub(channel);</span>
+<span class="nc" id="L30">        this.deadlineMs = deadlineMs;</span>
+<span class="nc" id="L31">    }</span>
+
+    @Override
+    public UserStatusInfo getUserStatus(Long userId) {
+<span class="nc" id="L35">        return executeSafe(() -&gt; {</span>
+<span class="nc" id="L36">            UserStatusRequest request = UserStatusRequest.newBuilder()</span>
+<span class="nc" id="L37">                    .setUserId(userId)</span>
+<span class="nc" id="L38">                    .build();</span>
+<span class="nc" id="L39">            UserStatusResponse response = stubWithDeadline().getUserStatus(request);</span>
+<span class="nc" id="L40">            return new UserStatusInfo(response.getIsPremium(), response.getStatusName());</span>
+        });
+    }
+
+    @Override
+    public WordStatsInfo getWordStats(String term) {
+<span class="nc" id="L46">        return executeSafe(() -&gt; {</span>
+<span class="nc" id="L47">            WordStatsRequest request = WordStatsRequest.newBuilder()</span>
+<span class="nc" id="L48">                    .setTerm(term)</span>
+<span class="nc" id="L49">                    .build();</span>
+<span class="nc" id="L50">            WordStatsResponse response = stubWithDeadline().getWordStats(request);</span>
+<span class="nc" id="L51">            return new WordStatsInfo(response.getLearnedCount(), response.getSuccessRate());</span>
+        });
+    }
+
+    @Override
+    public ReminderLimitInfo checkReminderLimit(Long userId) {
+<span class="nc" id="L57">        return executeSafe(() -&gt; {</span>
+<span class="nc" id="L58">            ReminderLimitRequest request = ReminderLimitRequest.newBuilder()</span>
+<span class="nc" id="L59">                    .setUserId(userId)</span>
+<span class="nc" id="L60">                    .build();</span>
+<span class="nc" id="L61">            ReminderLimitResponse response = stubWithDeadline().checkReminderLimit(request);</span>
+<span class="nc" id="L62">            return new ReminderLimitInfo(response.getCanAddMore(), response.getCurrentCount());</span>
+        });
+    }
+
+    //  5  8
+    private WorkerGrpcServiceGrpc.WorkerGrpcServiceBlockingStub stubWithDeadline() {
+<span class="nc" id="L68">        return blockingStub.withDeadlineAfter(deadlineMs, TimeUnit.MILLISECONDS);</span>
+    }
+
+    //  9)
+    private &lt;T&gt; T executeSafe(Supplier&lt;T&gt; call) {
+        try {
+<span class="nc" id="L74">            return call.get();</span>
+<span class="nc" id="L75">        } catch (StatusRuntimeException e) {</span>
+<span class="nc bnc" id="L76" title="All 2 branches missed.">            if (e.getStatus().getCode() == Status.Code.NOT_FOUND) {</span>
+<span class="nc" id="L77">                throw new WorkerDataNotFoundException(&quot;Дані не знайдено у worker-service (gRPC NOT_FOUND)&quot;);</span>
+            }
+<span class="nc" id="L79">            throw new WorkerServiceUnavailableException(</span>
+<span class="nc" id="L80">                    &quot;worker-service недоступний через gRPC (статус: &quot; + e.getStatus().getCode() + &quot;)&quot;, e);</span>
+<span class="nc" id="L81">        } catch (Exception e) {</span>
+<span class="nc" id="L82">            throw new WorkerServiceUnavailableException(&quot;Помилка виклику gRPC до worker-service&quot;, e);</span>
+        }
+    }
+
+    @PreDestroy
+    public void shutdown() {
+<span class="nc bnc" id="L88" title="All 4 branches missed.">        if (channel != null &amp;&amp; !channel.isShutdown()) {</span>
+<span class="nc" id="L89">            channel.shutdown();</span>
+        }
+<span class="nc" id="L91">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

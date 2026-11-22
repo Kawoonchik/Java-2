@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="uk"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>DeckController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">core-service</a> &gt; <a href="index.source.html" class="el_package">com.java.lingvo.controller</a> &gt; <span class="el_source">DeckController.java</span></div><h1>DeckController.java</h1><pre class="source lang-java linenums">package com.java.lingvo.controller;
+
+import com.java.lingvo.domain.dto.DeckResponse;
+import com.java.lingvo.domain.dto.CreateDeckRequest;
+import com.java.lingvo.security.CurrentUser;
+import com.java.lingvo.service.DeckService;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@RestController
+@RequestMapping(&quot;/api/decks&quot;)
+@RequiredArgsConstructor
+public class DeckController {
+
+    private final DeckService deckService;
+
+    @GetMapping
+    public List&lt;DeckResponse&gt; listAll() {
+<span class="nc" id="L24">        return deckService.getAllDecks();</span>
+    }
+
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public DeckResponse create(@Valid @RequestBody CreateDeckRequest request,
+                               @AuthenticationPrincipal CurrentUser user) {
+<span class="nc" id="L31">        return deckService.createDeck(request, user.username());</span>
+    }
+
+    @GetMapping(&quot;/mine&quot;)
+    public List&lt;DeckResponse&gt; myDecks(@AuthenticationPrincipal CurrentUser user) {
+<span class="nc" id="L36">        return deckService.getUserDecks(user.username());</span>
+    }
+
+    @GetMapping(&quot;/{id}&quot;)
+    public DeckResponse getById(@PathVariable Long id) {
+<span class="nc" id="L41">        return deckService.getDeck(id);</span>
+    }
+
+    @PutMapping(&quot;/{id}&quot;)
+    public DeckResponse update(@PathVariable Long id, @Valid @RequestBody CreateDeckRequest request) {
+<span class="nc" id="L46">        return deckService.updateDeck(id, request);</span>
+    }
+
+    @DeleteMapping(&quot;/{id}&quot;)
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void delete(@PathVariable Long id) {
+<span class="nc" id="L52">        deckService.deleteDeck(id);</span>
+<span class="nc" id="L53">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="uk"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>OrderIdempotentController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">core-service</a> &gt; <a href="index.source.html" class="el_package">com.java.lingvo.idempotency</a> &gt; <span class="el_source">OrderIdempotentController.java</span></div><h1>OrderIdempotentController.java</h1><pre class="source lang-java linenums">package com.java.lingvo.idempotency;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
+import org.springframework.web.bind.annotation.*;
+
+import java.time.Instant;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicInteger;
+
+@RestController
+@RequestMapping(&quot;/api/orders&quot;)
+public class OrderIdempotentController {
+
+<span class="fc" id="L21">    private static final Logger log = LoggerFactory.getLogger(OrderIdempotentController.class);</span>
+
+    private final IdempotencyStore idempotencyStore;
+<span class="fc" id="L24">    private final Map&lt;String, OrderResponse&gt; ordersDatabase = new ConcurrentHashMap&lt;&gt;();</span>
+<span class="fc" id="L25">    private final AtomicInteger createdCounter = new AtomicInteger(0);</span>
+
+<span class="nc" id="L27">    public record CreateOrderRequest(String partNumber, int quantity, boolean simulateServerError) {}</span>
+<span class="nc" id="L28">    public record OrderResponse(String orderId, String userId, String partNumber, int quantity, int totalCreatedCount, String createdAt) {}</span>
+
+<span class="fc" id="L30">    public OrderIdempotentController(IdempotencyStore idempotencyStore) {</span>
+<span class="fc" id="L31">        this.idempotencyStore = idempotencyStore;</span>
+<span class="fc" id="L32">    }</span>
+
+    @PostMapping
+    public ResponseEntity&lt;?&gt; createOrder(
+            @RequestHeader(value = &quot;Idempotency-Key&quot;, required = false) String idempotencyKey,
+            @RequestHeader(value = &quot;X-Mock-User&quot;, required = false) String mockUser,
+            Authentication authentication,
+            @RequestBody CreateOrderRequest request) {
+
+<span class="nc" id="L41">        String userId = resolveUserId(authentication, mockUser);</span>
+
+<span class="nc bnc" id="L43" title="All 4 branches missed.">        if (idempotencyKey != null &amp;&amp; !idempotencyKey.isBlank()) {</span>
+<span class="nc" id="L44">            Optional&lt;IdempotencyRecord&gt; cached = idempotencyStore.find(userId, idempotencyKey);</span>
+<span class="nc bnc" id="L45" title="All 2 branches missed.">            if (cached.isPresent()) {</span>
+<span class="nc" id="L46">                log.info(&quot;♻️ [IDEMPOTENCY HIT] Повертаємо збережену відповідь для user='{}', key='{}' без повторного створення&quot;,</span>
+                        userId, idempotencyKey);
+<span class="nc" id="L48">                IdempotencyRecord record = cached.get();</span>
+<span class="nc" id="L49">                return ResponseEntity.status(record.status()).body(record.body());</span>
+            }
+        }
+
+<span class="nc bnc" id="L53" title="All 2 branches missed.">        if (request.simulateServerError()) {</span>
+<span class="nc" id="L54">            log.warn(&quot;💥 [5XX ERROR] Помилка при створенні замовлення для user='{}', key='{}' — відповідь НЕ зберігається&quot;,</span>
+                    userId, idempotencyKey);
+<span class="nc" id="L56">            int errorStatus = HttpStatus.INTERNAL_SERVER_ERROR.value();</span>
+<span class="nc" id="L57">            Map&lt;String, Object&gt; errorBody = Map.of(</span>
+<span class="nc" id="L58">                    &quot;status&quot;, errorStatus,</span>
+                    &quot;error&quot;, &quot;Internal Server Error&quot;,
+                    &quot;message&quot;, &quot;Тимчасовий збій під час оформлення замовлення&quot;
+            );
+<span class="nc bnc" id="L62" title="All 4 branches missed.">            if (idempotencyKey != null &amp;&amp; !idempotencyKey.isBlank()) {</span>
+<span class="nc" id="L63">                idempotencyStore.save(userId, idempotencyKey, errorStatus, errorBody);</span>
+            }
+<span class="nc" id="L65">            return ResponseEntity.status(errorStatus).body(errorBody);</span>
+        }
+
+<span class="nc" id="L68">        String orderId = &quot;ORD-&quot; + UUID.randomUUID().toString().substring(0, 8).toUpperCase();</span>
+<span class="nc" id="L69">        int currentTotal = createdCounter.incrementAndGet();</span>
+<span class="nc" id="L70">        OrderResponse createdOrder = new OrderResponse(</span>
+                orderId,
+                userId,
+<span class="nc" id="L73">                request.partNumber(),</span>
+<span class="nc" id="L74">                request.quantity(),</span>
+                currentTotal,
+<span class="nc" id="L76">                Instant.now().toString()</span>
+        );
+<span class="nc" id="L78">        ordersDatabase.put(orderId, createdOrder);</span>
+
+<span class="nc" id="L80">        log.info(&quot;✅ [ORDER CREATED] Створено нове замовлення {} (всього створено: {}) для user='{}', key='{}'&quot;,</span>
+<span class="nc" id="L81">                orderId, currentTotal, userId, idempotencyKey);</span>
+
+<span class="nc bnc" id="L83" title="All 4 branches missed.">        if (idempotencyKey != null &amp;&amp; !idempotencyKey.isBlank()) {</span>
+<span class="nc" id="L84">            idempotencyStore.save(userId, idempotencyKey, HttpStatus.CREATED.value(), createdOrder);</span>
+        }
+
+<span class="nc" id="L87">        return ResponseEntity.status(HttpStatus.CREATED).body(createdOrder);</span>
+    }
+
+    private String resolveUserId(Authentication authentication, String mockUser) {
+<span class="nc bnc" id="L91" title="All 4 branches missed.">        if (authentication != null &amp;&amp; authentication.isAuthenticated()</span>
+<span class="nc bnc" id="L92" title="All 2 branches missed.">                &amp;&amp; !&quot;anonymousUser&quot;.equals(authentication.getName())) {</span>
+<span class="nc" id="L93">            return authentication.getName();</span>
+        }
+<span class="nc bnc" id="L95" title="All 4 branches missed.">        return (mockUser != null &amp;&amp; !mockUser.isBlank()) ? mockUser : &quot;default-user&quot;;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

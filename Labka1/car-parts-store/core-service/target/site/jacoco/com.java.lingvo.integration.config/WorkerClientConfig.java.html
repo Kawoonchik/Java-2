@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="uk"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>WorkerClientConfig.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">core-service</a> &gt; <a href="index.source.html" class="el_package">com.java.lingvo.integration.config</a> &gt; <span class="el_source">WorkerClientConfig.java</span></div><h1>WorkerClientConfig.java</h1><pre class="source lang-java linenums">package com.java.lingvo.integration.config;
+
+import com.java.lingvo.integration.grpc.GrpcWorkerDataAdapter;
+import com.java.lingvo.integration.http.HttpWorkerDataAdapter;
+import com.java.lingvo.integration.http.WorkerFeignClient;
+import com.java.lingvo.integration.port.WorkerDataPort;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+
+@Configuration
+<span class="fc" id="L14">public class WorkerClientConfig {</span>
+
+<span class="fc" id="L16">    private static final Logger log = LoggerFactory.getLogger(WorkerClientConfig.class);</span>
+
+    @Bean(&quot;delegateWorkerDataPort&quot;)
+    public WorkerDataPort delegateWorkerDataPort(
+            @Value(&quot;${lingvo.worker.client.type}&quot;) String clientType,
+            @Value(&quot;${lingvo.worker.grpc.host}&quot;) String grpcHost,
+            @Value(&quot;${lingvo.worker.grpc.port}&quot;) int grpcPort,
+            @Value(&quot;${lingvo.worker.grpc.deadline-ms}&quot;) long grpcDeadlineMs,
+            WorkerFeignClient feignClient) {
+
+<span class="pc bpc" id="L26" title="2 of 4 branches missed.">        if (clientType == null || clientType.isBlank()) {</span>
+<span class="nc" id="L27">            throw new IllegalArgumentException(&quot;Властивість 'lingvo.worker.client.type' не може бути порожньою!&quot;);</span>
+        }
+
+<span class="pc bpc" id="L30" title="2 of 3 branches missed.">        return switch (clientType.trim().toLowerCase()) {</span>
+            case &quot;http&quot; -&gt; {
+<span class="fc" id="L32">                log.info(&quot;🔌 Активовано HTTP (Feign) адаптер для зв'язку з worker-service&quot;);</span>
+<span class="fc" id="L33">                yield new HttpWorkerDataAdapter(feignClient);</span>
+            }
+            case &quot;grpc&quot; -&gt; {
+<span class="nc" id="L36">                log.info(&quot;⚡ Активовано gRPC адаптер для зв'язку з worker-service ({}:{}, deadline={}ms)&quot;,</span>
+<span class="nc" id="L37">                        grpcHost, grpcPort, grpcDeadlineMs);</span>
+<span class="nc" id="L38">                yield new GrpcWorkerDataAdapter(grpcHost, grpcPort, grpcDeadlineMs);</span>
+            }
+<span class="nc" id="L40">            default -&gt; throw new IllegalArgumentException(</span>
+                    &quot;Невідомий тип клієнта worker-service: '&quot; + clientType + &quot;'. Допустимі значення: http або grpc&quot;);
+        };
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

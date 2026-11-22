@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="uk"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ResilientWorkerDataDecorator.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">core-service</a> &gt; <a href="index.source.html" class="el_package">com.java.lingvo.integration.resilience</a> &gt; <span class="el_source">ResilientWorkerDataDecorator.java</span></div><h1>ResilientWorkerDataDecorator.java</h1><pre class="source lang-java linenums">package com.java.lingvo.integration.resilience;
+
+import com.java.lingvo.integration.dto.ReminderLimitInfo;
+import com.java.lingvo.integration.dto.UserStatusInfo;
+import com.java.lingvo.integration.dto.WordStatsInfo;
+import com.java.lingvo.integration.exception.WorkerCircuitOpenException;
+import com.java.lingvo.integration.port.WorkerDataPort;
+import io.github.resilience4j.circuitbreaker.CallNotPermittedException;
+import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
+import io.github.resilience4j.retry.annotation.Retry;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.context.annotation.Primary;
+import org.springframework.stereotype.Component;
+
+@Component
+@Primary
+public class ResilientWorkerDataDecorator implements WorkerDataPort {
+
+    private final WorkerDataPort delegate;
+
+<span class="fc" id="L21">    public ResilientWorkerDataDecorator(@Qualifier(&quot;delegateWorkerDataPort&quot;) WorkerDataPort delegate) {</span>
+<span class="fc" id="L22">        this.delegate = delegate;</span>
+<span class="fc" id="L23">    }</span>
+
+    @Override
+    @Retry(name = &quot;workerService&quot;)
+    @CircuitBreaker(name = &quot;workerService&quot;, fallbackMethod = &quot;userStatusFallback&quot;)
+    public UserStatusInfo getUserStatus(Long userId) {
+<span class="nc" id="L29">        return delegate.getUserStatus(userId);</span>
+    }
+
+    @Override
+    @Retry(name = &quot;workerService&quot;)
+    @CircuitBreaker(name = &quot;workerService&quot;, fallbackMethod = &quot;wordStatsFallback&quot;)
+    public WordStatsInfo getWordStats(String term) {
+<span class="nc" id="L36">        return delegate.getWordStats(term);</span>
+    }
+
+    @Override
+    @Retry(name = &quot;workerService&quot;)
+    @CircuitBreaker(name = &quot;workerService&quot;, fallbackMethod = &quot;reminderLimitFallback&quot;)
+    public ReminderLimitInfo checkReminderLimit(Long userId) {
+<span class="nc" id="L43">        return delegate.checkReminderLimit(userId);</span>
+    }
+
+    private UserStatusInfo userStatusFallback(Long userId, CallNotPermittedException ex) {
+<span class="nc" id="L47">        throw new WorkerCircuitOpenException(</span>
+                &quot;Автоматичний вимикач розімкнений: виклик getUserStatus(&quot; + userId + &quot;) відхилено без звернення до worker-service&quot;);
+    }
+
+    private WordStatsInfo wordStatsFallback(String term, CallNotPermittedException ex) {
+<span class="nc" id="L52">        throw new WorkerCircuitOpenException(</span>
+                &quot;Автоматичний вимикач розімкнений: виклик getWordStats('&quot; + term + &quot;') відхилено без звернення до worker-service&quot;);
+    }
+
+    private ReminderLimitInfo reminderLimitFallback(Long userId, CallNotPermittedException ex) {
+<span class="nc" id="L57">        throw new WorkerCircuitOpenException(</span>
+                &quot;Автоматичний вимикач розімкнений: виклик checkReminderLimit(&quot; + userId + &quot;) відхилено без звернення до worker-service&quot;);
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

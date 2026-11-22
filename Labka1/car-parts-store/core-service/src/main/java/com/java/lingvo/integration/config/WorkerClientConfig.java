@@ -15,8 +15,8 @@ public class WorkerClientConfig {
 
     private static final Logger log = LoggerFactory.getLogger(WorkerClientConfig.class);
 
-    @Bean
-    public WorkerDataPort workerDataPort(
+    @Bean("delegateWorkerDataPort")
+    public WorkerDataPort delegateWorkerDataPort(
             @Value("${lingvo.worker.client.type}") String clientType,
             @Value("${lingvo.worker.grpc.host}") String grpcHost,
             @Value("${lingvo.worker.grpc.port}") int grpcPort,
