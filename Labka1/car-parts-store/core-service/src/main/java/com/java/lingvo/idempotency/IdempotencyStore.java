@@ -20,7 +20,6 @@ public class IdempotencyStore {
     }
 
     public void save(String userId, String idempotencyKey, int status, Object body) {
-        // Вимога 2c: відповіді зі статусом 5xx не зберігаються
         if (status >= 500 && status < 600) {
             return;
         }
