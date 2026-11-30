@@ -1,4 +1,8 @@
 lingvo:
+  batch:
+    import:
+      chunk-size: 5
+      skip-limit: 10
   worker:
     client:
       type: ${WORKER_CLIENT_TYPE:http}
@@ -17,6 +21,11 @@ spring:
     name: car-parts-store
   quartz:
     job-store-type: jdbc
+    jdbc:
+      initialize-schema: never
+  batch:
+    job:
+      enabled: false
     jdbc:
       initialize-schema: never
 
@@ -73,7 +82,7 @@ spring:
         format_sql: true
 
   liquibase:
-    enabled: ${LIQUIBASE_ENABLED:false}
+    enabled: ${LIQUIBASE_ENABLED:true}
     change-log: classpath:db/changelog/changelog-master.xml
 
   cloud:
